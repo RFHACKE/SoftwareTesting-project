@@ -1,0 +1,12 @@
+--- a/bakerydemo/search/views.py
++++ b/bakerydemo/search/views.py
+@@ def search(request):
+     # Search
+     search_query = request.GET.get("q", None)
++    if search_query:
++        # QA fix BUG-04: the SQLite full-text backend raises OperationalError
++        # ("unterminated string") on NUL bytes and on an odd number of double quotes.
++        search_query = search_query.replace("\x00", "")
++        if search_query.count('"') % 2:
++            search_query = search_query.replace('"', "")
+     if search_query:

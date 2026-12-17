@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags navigation_tags wagtailimages_tags %}
+
+{% block content %}
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1 class="index-header__title">{{ page.title }}</h1>
+            </div>
+            <div class="col-md-8 index-header__body-introduction">
+                {% if page.intro %}
+                    <p class="intro">{{ page.intro|richtext }}</p>
+                {% endif %}
+                {% if page.body %}
+                    {{ page.body }}
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 form-page">
+                <form action="{% pageurl page %}" method="POST">
+                    {% csrf_token %}
+                    {% if form.non_field_errors %}
+                        <ol class="form-page__errors" role="alert">
+                            {% for error in form.non_field_errors %}<li><strong>{{ error|escape }}</strong></li>{% endfor %}
+                        </ol>
+                    {% endif %}
+
+                    {% for field in form %}
+                        <div class="form-page__field">
+
+                            {{ field.label_tag }}{% if field.field.required %}<span class="required">*</span>{% endif %}
+
+                            {% if field.help_text %}
+                                <p class="help">{{ field.help_text }}</p>
+                            {% endif %}
+
+                            {# QA fix BUG-07: show the errors of EVERY field, not only "subject" #}
+                            {% if field.errors %}
+                                <ol class="form-page__errors" role="alert" id="{{ field.auto_id }}_errors">
+                                    {% for error in field.errors %}<li><strong>{{ error|escape }}</strong></li>{% endfor %}
+                                </ol>
+                            {% endif %}
+
+                            {{ field }}
+                        </div>
+                    {% endfor %}
+
+                    <input type="submit">
+                </form>
+            </div>
+        </div>
+    </div>
+{% endblock content %}

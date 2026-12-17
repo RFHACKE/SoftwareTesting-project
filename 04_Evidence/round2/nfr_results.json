@@ -1,0 +1,330 @@
+{
+  "round": 2,
+  "compatibility": [
+    {
+      "config": "Desktop 1920x1080",
+      "viewport": "1920x1080",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 5
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 3
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Desktop_1920x1080_home.png",
+        "NFT-COMPAT_Desktop_1920x1080_login.png",
+        "NFT-COMPAT_Desktop_1920x1080_dashboard.png"
+      ],
+      "nav_links_visible": 10,
+      "admin_login_ok": true,
+      "console_errors": 25,
+      "console_error_samples": [
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash ('",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "ok": false
+    },
+    {
+      "config": "Laptop 1366x768",
+      "viewport": "1366x768",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 5
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 2
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Laptop_1366x768_home.png",
+        "NFT-COMPAT_Laptop_1366x768_login.png",
+        "NFT-COMPAT_Laptop_1366x768_dashboard.png"
+      ],
+      "nav_links_visible": 10,
+      "admin_login_ok": true,
+      "console_errors": 21,
+      "console_error_samples": [
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash ('",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "ok": false
+    },
+    {
+      "config": "Tablet iPad (gen 7)",
+      "viewport": "810x1080",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 5
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 3
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Tablet_iPad_gen_7__home.png",
+        "NFT-COMPAT_Tablet_iPad_gen_7__login.png",
+        "NFT-COMPAT_Tablet_iPad_gen_7__dashboard.png"
+      ],
+      "nav_links_visible": 2,
+      "admin_login_ok": true,
+      "console_errors": 22,
+      "console_error_samples": [
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash ('",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "ok": false
+    },
+    {
+      "config": "Mobile iPhone 13",
+      "viewport": "390x664",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 5
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 2
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Mobile_iPhone_13_home.png",
+        "NFT-COMPAT_Mobile_iPhone_13_login.png",
+        "NFT-COMPAT_Mobile_iPhone_13_dashboard.png"
+      ],
+      "nav_links_visible": 2,
+      "admin_login_ok": true,
+      "console_errors": 23,
+      "console_error_samples": [
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash ('",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "ok": false
+    },
+    {
+      "config": "Mobile Pixel 7",
+      "viewport": "412x839",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 5
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 2
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Mobile_Pixel_7_home.png",
+        "NFT-COMPAT_Mobile_Pixel_7_login.png",
+        "NFT-COMPAT_Mobile_Pixel_7_dashboard.png"
+      ],
+      "nav_links_visible": 2,
+      "admin_login_ok": true,
+      "console_errors": 23,
+      "console_error_samples": [
+        "Applying inline style violates the following Content Security Policy directive 'style-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash ('",
+        "Executing inline script violates the following Content Security Policy directive 'script-src 'self' 'report-sample''. Either the 'unsafe-inline' keyword, a hash",
+        "Failed to load resource: the server responded with a status of 404 (Not Found)"
+      ],
+      "ok": false
+    }
+  ],
+  "browser": "Chromium 158.0.8127.88",
+  "security": {
+    "headers": {
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Content-Security-Policy": "default-src 'self'; script-src 'self' 'report-sample' 'nonce-aMw0fZxrnf52l0QDwSb1cg'; style-src 'self' 'report-sample'; img-src 'self' blob: i.ytimg.com www.gravatar.com; connect-src 'self' releases.wagtail.org; frame-src 'self' www.youtube.com",
+      "Content-Security-Policy-Report-Only": null,
+      "Strict-Transport-Security": null,
+      "Server": "gunicorn"
+    },
+    "cookies": {
+      "csrftoken": {
+        "secure": false,
+        "httponly": false,
+        "samesite": "Lax"
+      },
+      "sessionid": {
+        "secure": false,
+        "httponly": true,
+        "samesite": "Lax"
+      }
+    },
+    "debug_404_discloses_urlconf": false,
+    "test_helper_routes_exposed": {
+      "/test404/": 404,
+      "/test500/": 404
+    },
+    "django_admin_exposed": 302,
+    "hardcoded_secret_key_in_repo": true,
+    "api_token_in_env_example": true,
+    "django_check_deploy_warnings": [
+      "security.W004",
+      "security.W008",
+      "security.W012",
+      "security.W016"
+    ]
+  },
+  "accessibility": [
+    {
+      "page": "/",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "page": "/blog/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/blog/wild-yeast/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/breads/",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "page": "/breads/bagel/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/locations/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/locations/reykjavik/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/recipes/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/recipes/hot-cross-bun/",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "page": "/gallery/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/about/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/contact-us/",
+      "violations": [],
+      "passes": 29
+    },
+    {
+      "page": "/search/?q=bread",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/admin/login/",
+      "violations": [],
+      "passes": 23
+    },
+    {
+      "page": "/admin/",
+      "violations": [],
+      "passes": 29
+    },
+    {
+      "page": "/admin/pages/62/edit/",
+      "violations": [
+        {
+          "id": "aria-input-field-name",
+          "impact": "serious",
+          "help": "ARIA input fields must have an accessible name",
+          "nodes": 1,
+          "targets": [
+            ".notranslate"
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "nodes": 1,
+          "targets": [
+            ".ui-autocomplete-input"
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "/admin/images/",
+      "violations": [],
+      "passes": 27
+    }
+  ]
+}

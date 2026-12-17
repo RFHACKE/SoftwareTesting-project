@@ -1,0 +1,75 @@
+diff --git a/bakerydemo/search/views.py b/bakerydemo/search/views.py
+index e1a2623..e56d643 100644
+--- a/bakerydemo/search/views.py
++++ b/bakerydemo/search/views.py
+@@ -13,6 +13,12 @@ from bakerydemo.recipes.models import RecipePage
+ def search(request):
+     # Search
+     search_query = request.GET.get("q", None)
++    if search_query:
++        # QA fix BUG-04: the SQLite full-text backend raises OperationalError
++        # ("unterminated string") on NUL bytes and on an odd number of double quotes.
++        search_query = search_query.replace("\x00", "")
++        if search_query.count('"') % 2:
++            search_query = search_query.replace('"', "")
+     if search_query:
+         if "elasticsearch" in settings.WAGTAILSEARCH_BACKENDS["default"]["BACKEND"]:
+             # In production, use ElasticSearch and a simplified search query, per
+diff --git a/bakerydemo/templates/base/form_page.html b/bakerydemo/templates/base/form_page.html
+index 5982d7b..f5b69f7 100644
+--- a/bakerydemo/templates/base/form_page.html
++++ b/bakerydemo/templates/base/form_page.html
+@@ -22,17 +22,11 @@
+     <div class="container">
+         <div class="row">
+             <div class="col-md-8 form-page">
+-                {% comment %}
+-        You could render your form using a Django rendering shortcut such as `{{ form.as_p }}` but that will tend towards unsemantic code, and make it difficult to style. You can read more on Django form at:
+-        https://docs.djangoproject.com/en/stable/topics/forms/#working-with-form-templates
+-        {% endcomment %}
+                 <form action="{% pageurl page %}" method="POST">
+                     {% csrf_token %}
+-                    {% if form.subject.errors %}
+-                        <ol>
+-                            {% for error in form.subject.errors %}
+-                                <li><strong>{{ error|escape }}</strong></li>
+-                            {% endfor %}
++                    {% if form.non_field_errors %}
++                        <ol class="form-page__errors" role="alert">
++                            {% for error in form.non_field_errors %}<li><strong>{{ error|escape }}</strong></li>{% endfor %}
+                         </ol>
+                     {% endif %}
+ 
+@@ -45,6 +39,13 @@
+                                 <p class="help">{{ field.help_text }}</p>
+                             {% endif %}
+ 
++                            {# QA fix BUG-07: show the errors of EVERY field, not only "subject" #}
++                            {% if field.errors %}
++                                <ol class="form-page__errors" role="alert" id="{{ field.auto_id }}_errors">
++                                    {% for error in field.errors %}<li><strong>{{ error|escape }}</strong></li>{% endfor %}
++                                </ol>
++                            {% endif %}
++
+                             {{ field }}
+                         </div>
+                     {% endfor %}
+diff --git a/bakerydemo/urls.py b/bakerydemo/urls.py
+index 441c52e..5771490 100644
+--- a/bakerydemo/urls.py
++++ b/bakerydemo/urls.py
+@@ -54,6 +54,14 @@ if settings.DEBUG:
+         path("test500/", TemplateView.as_view(template_name="500.html")),
+     ]
+ 
++# QA fix BUG-15: serve uploaded media when DEBUG is off
++if getattr(settings, "SERVE_MEDIA_FILES", False) and not settings.DEBUG:
++    from django.views.static import serve as media_serve
++
++    urlpatterns += [
++        re_path(r"^media/(?P<path>.*)$", media_serve, {"document_root": settings.MEDIA_ROOT}),
++    ]
++
+ urlpatterns += [
+     path("", include(wagtail_urls)),
+ ]

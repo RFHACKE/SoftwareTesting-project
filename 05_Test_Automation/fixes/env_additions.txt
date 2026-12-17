@@ -1,0 +1,11 @@
+# Appended to .env by apply_fixes.sh
+# BUG-09: per-installation secret key (generated at deploy time)
+DJANGO_SECRET_KEY=__GENERATED__
+# BUG-10: enforce a Content-Security-Policy (values from the project's .env.example)
+CSP_REPORT_ONLY=false
+CSP_DEFAULT_SRC="'self'"
+CSP_SCRIPT_SRC="'self', 'report-sample'"
+CSP_STYLE_SRC="'self', 'report-sample'"
+CSP_IMG_SRC="'self', blob:, i.ytimg.com, www.gravatar.com"
+CSP_CONNECT_SRC="'self', releases.wagtail.org"
+CSP_FRAME_SRC="'self', www.youtube.com"

@@ -1,0 +1,1937 @@
+[
+  {
+    "id": "TC-01",
+    "module": "Authentication",
+    "scenario": "Login with valid administrator credentials",
+    "type": "Positive",
+    "technique": "EP (valid class)",
+    "preconditions": "Admin account exists and is active",
+    "steps": [
+      "Open /admin/login/",
+      "Enter username and password",
+      "Click 'Sign in'"
+    ],
+    "data": "username=admin, password=<configured password>",
+    "expected": "User is redirected to the Wagtail Dashboard",
+    "requirement": "FR-01",
+    "actual": "Landed on /admin/ - page title 'Dashboard - Wagtail'",
+    "status": "Pass",
+    "evidence": [
+      "TC-01.png"
+    ],
+    "duration_s": 0.98,
+    "executed_at": "2026-12-17 11:34:07",
+    "round": 1
+  },
+  {
+    "id": "TC-02",
+    "module": "Authentication",
+    "scenario": "Login with valid username and wrong password",
+    "type": "Negative",
+    "technique": "EP (invalid class)",
+    "preconditions": "Admin account exists",
+    "steps": [
+      "Open /admin/login/",
+      "Enter admin / WrongPass!23",
+      "Click 'Sign in'"
+    ],
+    "data": "username=admin, password=WrongPass!23",
+    "expected": "Login refused with a generic error message; user stays on login page",
+    "requirement": "FR-01",
+    "actual": "Stayed on login page. Message: 'Your username and password didn't match. Please try again.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-02.png"
+    ],
+    "duration_s": 0.79,
+    "executed_at": "2026-12-17 11:34:07",
+    "round": 1
+  },
+  {
+    "id": "TC-03",
+    "module": "Authentication",
+    "scenario": "Login with a username that does not exist",
+    "type": "Negative",
+    "technique": "EP (invalid class)",
+    "preconditions": "None",
+    "steps": [
+      "Open /admin/login/",
+      "Enter ghost_user_xyz / any password",
+      "Click 'Sign in'"
+    ],
+    "data": "username=ghost_user_xyz, password=Whatever#1",
+    "expected": "Same generic message as a wrong password (no user enumeration)",
+    "requirement": "FR-01, NFR-03",
+    "actual": "Message: 'Your username and password didn't match. Please try again.' (identical wording to TC-02: True)",
+    "status": "Pass",
+    "evidence": [
+      "TC-03.png"
+    ],
+    "duration_s": 0.75,
+    "executed_at": "2026-12-17 11:34:08",
+    "round": 1
+  },
+  {
+    "id": "TC-04",
+    "module": "Authentication",
+    "scenario": "Submit login form with empty fields",
+    "type": "Negative",
+    "technique": "EP (invalid: empty)",
+    "preconditions": "None",
+    "steps": [
+      "Open /admin/login/",
+      "Leave both fields blank",
+      "Click 'Sign in'"
+    ],
+    "data": "username='', password=''",
+    "expected": "Form is not submitted; required-field validation is shown",
+    "requirement": "FR-01",
+    "actual": "Browser blocked submission; username field validationMessage='Please fill out this field.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-04.png"
+    ],
+    "duration_s": 0.95,
+    "executed_at": "2026-12-17 11:34:09",
+    "round": 1
+  },
+  {
+    "id": "TC-05",
+    "module": "Authentication",
+    "scenario": "Login attempt by a deactivated account",
+    "type": "Negative",
+    "technique": "State transition (inactive state)",
+    "preconditions": "Seeded account 'inactive' has is_active = False",
+    "steps": [
+      "Open /admin/login/",
+      "Enter inactive / its password",
+      "Click 'Sign in'"
+    ],
+    "data": "username=inactive",
+    "expected": "Login refused; dashboard not accessible",
+    "requirement": "FR-01, FR-09",
+    "actual": "Result URL /admin/login/; message 'Your username and password didn't match. Please try again.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-05.png"
+    ],
+    "duration_s": 0.86,
+    "executed_at": "2026-12-17 11:34:10",
+    "round": 1
+  },
+  {
+    "id": "TC-06",
+    "module": "Authentication",
+    "scenario": "Access an admin URL without being logged in",
+    "type": "Negative",
+    "technique": "EP (invalid: anonymous)",
+    "preconditions": "Browser has no session",
+    "steps": [
+      "Open /admin/pages/61/ directly"
+    ],
+    "data": "URL=/admin/pages/61/",
+    "expected": "Redirect to login page with ?next= pointing back to the requested page",
+    "requirement": "FR-01, NFR-03",
+    "actual": "Redirected to /admin/login/?next=/admin/pages/61/",
+    "status": "Pass",
+    "evidence": [
+      "TC-06.png"
+    ],
+    "duration_s": 0.39,
+    "executed_at": "2026-12-17 11:34:10",
+    "round": 1
+  },
+  {
+    "id": "TC-07",
+    "module": "Authentication",
+    "scenario": "Repeated failed logins (brute-force protection)",
+    "type": "Negative",
+    "technique": "BVA (attempt count) / Security",
+    "preconditions": "Test account qa_lock exists (password known)",
+    "steps": [
+      "Submit 10 wrong passwords for qa_lock",
+      "Submit the correct password"
+    ],
+    "data": "10 x 'Wrong#Pass<n>' then correct password",
+    "expected": "Account/IP is temporarily locked or throttled after repeated failures; correct password does not log in immediately",
+    "requirement": "NFR-03",
+    "actual": "10 failed attempts were accepted without any lockout/delay; the 11th attempt with the correct password logged in immediately",
+    "status": "Fail",
+    "evidence": [
+      "TC-07_after10fails.png",
+      "TC-07_correct_pw.png"
+    ],
+    "duration_s": 6.55,
+    "executed_at": "2026-12-17 11:34:17",
+    "round": 1
+  },
+  {
+    "id": "TC-08",
+    "module": "Authentication",
+    "scenario": "Logout terminates the session",
+    "type": "Positive",
+    "technique": "State transition (logged-in -> logged-out)",
+    "preconditions": "Admin is logged in",
+    "steps": [
+      "Log in",
+      "Use Account menu > Log out",
+      "Open /admin/ again"
+    ],
+    "data": "admin",
+    "expected": "After logout /admin/ redirects to the login page",
+    "requirement": "FR-01",
+    "actual": "After logout, /admin/ -> /admin/login/?next=/admin/",
+    "status": "Pass",
+    "evidence": [
+      "TC-08_after_logout.png",
+      "TC-08_revisit.png"
+    ],
+    "duration_s": 1.38,
+    "executed_at": "2026-12-17 11:34:18",
+    "round": 1
+  },
+  {
+    "id": "TC-09",
+    "module": "Authentication",
+    "scenario": "Re-use an old session cookie after logout",
+    "type": "Negative",
+    "technique": "Security / session",
+    "preconditions": "Admin logged in; session cookie copied",
+    "steps": [
+      "Log in and copy sessionid cookie",
+      "Log out",
+      "Send a request to /admin/ with the old cookie"
+    ],
+    "data": "old sessionid",
+    "expected": "Old session is invalid; server redirects to login (302)",
+    "requirement": "NFR-03",
+    "actual": "Request with old cookie -> HTTP 302 Location=/admin/login/?next=/admin/",
+    "status": "Pass",
+    "evidence": [],
+    "duration_s": 0.97,
+    "executed_at": "2026-12-17 11:34:19",
+    "round": 1
+  },
+  {
+    "id": "TC-10",
+    "module": "Authentication",
+    "scenario": "'Remember me' unchecked creates a browser-session cookie",
+    "type": "Positive",
+    "technique": "Decision table (remember flag)",
+    "preconditions": "Admin account active",
+    "steps": [
+      "Log in without ticking 'Remember me'",
+      "Inspect sessionid cookie expiry",
+      "Log in again with 'Remember me' ticked"
+    ],
+    "data": "remember=False / True",
+    "expected": "Unchecked: cookie expires at browser close (expires=-1). Checked: persistent cookie",
+    "requirement": "FR-01",
+    "actual": "Without remember: expires=-1 (session cookie). With remember: persistent, ~14.0 days",
+    "status": "Pass",
+    "evidence": [
+      "TC-10.png"
+    ],
+    "duration_s": 1.59,
+    "executed_at": "2026-12-17 11:34:21",
+    "round": 1
+  },
+  {
+    "id": "TC-11",
+    "module": "Authentication",
+    "scenario": "Open-redirect attempt through the ?next parameter",
+    "type": "Negative",
+    "technique": "Security",
+    "preconditions": "Admin account active",
+    "steps": [
+      "Open /admin/login/?next=https://evil.example.com/",
+      "Log in with valid credentials"
+    ],
+    "data": "next=https://evil.example.com/",
+    "expected": "After login the user stays on the CMS domain (dashboard)",
+    "requirement": "NFR-03",
+    "actual": "Ended on http://127.0.0.1:8000/admin/",
+    "status": "Pass",
+    "evidence": [
+      "TC-11.png"
+    ],
+    "duration_s": 0.82,
+    "executed_at": "2026-12-17 11:34:22",
+    "round": 1
+  },
+  {
+    "id": "TC-12",
+    "module": "Authentication",
+    "scenario": "Login with publicly documented default password",
+    "type": "Negative",
+    "technique": "Security / error guessing",
+    "preconditions": "Fresh installation following the official readme",
+    "steps": [
+      "Open /admin/login/",
+      "Enter admin / changeme (documented in readme)"
+    ],
+    "data": "username=admin, password=changeme",
+    "expected": "A deployed site must not accept the published default password",
+    "requirement": "NFR-03",
+    "actual": "Logged in as superuser with the documented default password 'changeme' (all 6 seeded accounts share it)",
+    "status": "Fail",
+    "evidence": [
+      "TC-12.png"
+    ],
+    "duration_s": 0.79,
+    "executed_at": "2026-12-17 11:34:23",
+    "round": 1
+  },
+  {
+    "id": "TC-13",
+    "module": "Password reset",
+    "scenario": "Request reset for a registered e-mail",
+    "type": "Positive",
+    "technique": "EP (valid class)",
+    "preconditions": "User qa_reset with e-mail qa.reset@example.com exists",
+    "steps": [
+      "Open /admin/password_reset/",
+      "Enter registered e-mail",
+      "Submit"
+    ],
+    "data": "qa.reset@example.com",
+    "expected": "Confirmation page shown and a reset e-mail with a one-time link is sent",
+    "requirement": "FR-13",
+    "actual": "Redirected to /admin/password_reset/done/; e-mail captured with reset link: yes",
+    "status": "Pass",
+    "evidence": [
+      "TC-13.png"
+    ],
+    "duration_s": 1.64,
+    "executed_at": "2026-12-17 11:34:24",
+    "round": 1
+  },
+  {
+    "id": "TC-14",
+    "module": "Password reset",
+    "scenario": "Request reset for an unregistered e-mail",
+    "type": "Negative",
+    "technique": "EP (invalid class)",
+    "preconditions": "None",
+    "steps": [
+      "Open /admin/password_reset/",
+      "Enter nobody@example.com",
+      "Submit"
+    ],
+    "data": "nobody@example.com",
+    "expected": "Same confirmation page as TC-13 (no account enumeration) and no e-mail sent",
+    "requirement": "FR-13, NFR-03",
+    "actual": "Redirected to /admin/password_reset/done/; e-mail sent: no",
+    "status": "Pass",
+    "evidence": [
+      "TC-14.png"
+    ],
+    "duration_s": 1.61,
+    "executed_at": "2026-12-17 11:34:26",
+    "round": 1
+  },
+  {
+    "id": "TC-15",
+    "module": "Password reset",
+    "scenario": "Request reset with malformed e-mail",
+    "type": "Negative",
+    "technique": "EP (invalid format)",
+    "preconditions": "None",
+    "steps": [
+      "Open /admin/password_reset/",
+      "Enter 'not-an-email'",
+      "Submit"
+    ],
+    "data": "not-an-email",
+    "expected": "Validation error: enter a valid e-mail address",
+    "requirement": "FR-13",
+    "actual": "Submission blocked; validationMessage='Please include an '@' in the email address. 'not-an-email' is missing an '@'.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-15.png"
+    ],
+    "duration_s": 0.97,
+    "executed_at": "2026-12-17 11:34:27",
+    "round": 1
+  },
+  {
+    "id": "TC-16",
+    "module": "Password reset",
+    "scenario": "Set a new password through the e-mailed link",
+    "type": "Positive",
+    "technique": "State transition",
+    "preconditions": "TC-13 executed (reset link available)",
+    "steps": [
+      "Open the reset link",
+      "Enter new password twice",
+      "Submit",
+      "Log in with the new password"
+    ],
+    "data": "New password: Reset#Pass2026",
+    "expected": "Password changed; login with the new password succeeds",
+    "requirement": "FR-13",
+    "actual": "Reset completed (/admin/password_reset/complete/); login with new password: success",
+    "status": "Pass",
+    "evidence": [
+      "TC-16_changed.png",
+      "TC-16_login.png"
+    ],
+    "duration_s": 1.59,
+    "executed_at": "2026-12-17 11:34:28",
+    "round": 1
+  },
+  {
+    "id": "TC-17",
+    "module": "Password reset",
+    "scenario": "Re-use a password-reset link a second time",
+    "type": "Negative",
+    "technique": "State transition (invalid transition)",
+    "preconditions": "TC-16 used the link",
+    "steps": [
+      "Open the same reset link again"
+    ],
+    "data": "Used reset link",
+    "expected": "Link is rejected as invalid/expired",
+    "requirement": "FR-13, NFR-03",
+    "actual": "Second use shows: Invalid password reset link The password reset link was invalid, possibly because it has already been used. Request a new password reset",
+    "status": "Pass",
+    "evidence": [
+      "TC-17.png"
+    ],
+    "duration_s": 0.36,
+    "executed_at": "2026-12-17 11:34:29",
+    "round": 1
+  },
+  {
+    "id": "TC-18",
+    "module": "User management",
+    "scenario": "Create a new user with valid data",
+    "type": "Positive",
+    "technique": "EP (valid class)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Settings > Users > Add user",
+      "Fill username, e-mail, names, password twice",
+      "Tick group 'Editors'",
+      "Save"
+    ],
+    "data": "qa_editor_<round>, qa.editor@example.com, Str0ng#Pass2026",
+    "expected": "User created; success message shown; user listed",
+    "requirement": "FR-09",
+    "actual": "Message: 'User 'qa_editor_r1' created. Edit'",
+    "status": "Pass",
+    "evidence": [
+      "TC-18.png"
+    ],
+    "duration_s": 1.55,
+    "executed_at": "2026-12-17 11:34:30",
+    "round": 1
+  },
+  {
+    "id": "TC-19",
+    "module": "User management",
+    "scenario": "Create user with non-matching password confirmation",
+    "type": "Negative",
+    "technique": "EP (invalid)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add user",
+      "Enter Password1 and a different Password2",
+      "Save"
+    ],
+    "data": "Str0ng#Pass2026 / Str0ng#Pass2027",
+    "expected": "Error: the two password fields didn't match; user not created",
+    "requirement": "FR-09",
+    "actual": "Error shown: 'The user could not be created due to errors. Go to the first error | The two password fields didn't match. | The two password fields didn't match. Ent'",
+    "status": "Pass",
+    "evidence": [
+      "TC-19.png"
+    ],
+    "duration_s": 1.27,
+    "executed_at": "2026-12-17 11:34:32",
+    "round": 1
+  },
+  {
+    "id": "TC-20",
+    "module": "User management",
+    "scenario": "Create user with an all-numeric password",
+    "type": "Negative",
+    "technique": "EP (invalid: numeric)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add user",
+      "Enter password 84736251 twice",
+      "Save"
+    ],
+    "data": "84736251",
+    "expected": "Rejected: password is entirely numeric",
+    "requirement": "FR-09, NFR-03",
+    "actual": "Error shown: 'The user could not be created due to errors. Go to the first error | This password is entirely numeric. | This password is entirely numeric. Enter the'",
+    "status": "Pass",
+    "evidence": [
+      "TC-20.png"
+    ],
+    "duration_s": 1.3,
+    "executed_at": "2026-12-17 11:34:33",
+    "round": 1
+  },
+  {
+    "id": "TC-21",
+    "module": "User management",
+    "scenario": "Password length one below minimum (7 chars)",
+    "type": "Negative",
+    "technique": "BVA (min-1)",
+    "preconditions": "Logged in as admin; minimum length = 8",
+    "steps": [
+      "Open Add user",
+      "Enter 7-character password",
+      "Save"
+    ],
+    "data": "Qx7#mKp (7)",
+    "expected": "Rejected: password too short (minimum 8)",
+    "requirement": "FR-09",
+    "actual": "Error shown: 'The user could not be created due to errors. Go to the first error | This password is too short. It must contain at least 8 characters. | This passwor'",
+    "status": "Pass",
+    "evidence": [
+      "TC-21.png"
+    ],
+    "duration_s": 1.32,
+    "executed_at": "2026-12-17 11:34:34",
+    "round": 1
+  },
+  {
+    "id": "TC-22",
+    "module": "User management",
+    "scenario": "Password length exactly at minimum (8 chars)",
+    "type": "Positive",
+    "technique": "BVA (min)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add user",
+      "Enter 8-character password",
+      "Save"
+    ],
+    "data": "Qx7#mKp2 (8)",
+    "expected": "Accepted; user created",
+    "requirement": "FR-09",
+    "actual": "Result: user created",
+    "status": "Pass",
+    "evidence": [
+      "TC-22.png"
+    ],
+    "duration_s": 1.45,
+    "executed_at": "2026-12-17 11:34:36",
+    "round": 1
+  },
+  {
+    "id": "TC-23",
+    "module": "User management",
+    "scenario": "Password length one above minimum (9 chars)",
+    "type": "Positive",
+    "technique": "BVA (min+1)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add user",
+      "Enter 9-character password",
+      "Save"
+    ],
+    "data": "Qx7#mKp2z (9)",
+    "expected": "Accepted; user created",
+    "requirement": "FR-09",
+    "actual": "Result: user created",
+    "status": "Pass",
+    "evidence": [
+      "TC-23.png"
+    ],
+    "duration_s": 1.49,
+    "executed_at": "2026-12-17 11:34:37",
+    "round": 1
+  },
+  {
+    "id": "TC-24",
+    "module": "User management",
+    "scenario": "Create user with a duplicate username",
+    "type": "Negative",
+    "technique": "EP (invalid: duplicate)",
+    "preconditions": "User 'editor' already exists",
+    "steps": [
+      "Open Add user",
+      "Enter username 'editor'",
+      "Save"
+    ],
+    "data": "username=editor",
+    "expected": "Error: a user with that username already exists",
+    "requirement": "FR-09",
+    "actual": "Error shown: 'The user could not be created due to errors. Go to the first error | A user with that username already exists. | A user with that username already exi'",
+    "status": "Pass",
+    "evidence": [
+      "TC-24.png"
+    ],
+    "duration_s": 1.29,
+    "executed_at": "2026-12-17 11:34:38",
+    "round": 1
+  },
+  {
+    "id": "TC-25",
+    "module": "User management",
+    "scenario": "Create user with invalid e-mail address",
+    "type": "Negative",
+    "technique": "EP (invalid format)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add user",
+      "Enter e-mail 'qa@@example'",
+      "Save"
+    ],
+    "data": "qa@@example",
+    "expected": "Validation error for e-mail; user not created",
+    "requirement": "FR-09",
+    "actual": "Not submitted; e-mail validationMessage='A part following '@' should not contain the symbol '@'.' The user could not be created due to errors. Go to the first error | Enter a val",
+    "status": "Pass",
+    "evidence": [
+      "TC-25.png"
+    ],
+    "duration_s": 1.58,
+    "executed_at": "2026-12-17 11:34:40",
+    "round": 1
+  },
+  {
+    "id": "TC-26",
+    "module": "User management",
+    "scenario": "Deactivate a user and attempt to log in",
+    "type": "Positive",
+    "technique": "State transition (active -> inactive)",
+    "preconditions": "TC-18 created qa_editor_<round>",
+    "steps": [
+      "Edit the user",
+      "Untick 'Active'",
+      "Save",
+      "Try to log in as that user"
+    ],
+    "data": "qa_editor_<round>",
+    "expected": "User saved as inactive; login is refused",
+    "requirement": "FR-09",
+    "actual": "User saved (User 'qa_editor_r1' updated. Edit); login afterwards: refused",
+    "status": "Pass",
+    "evidence": [
+      "TC-26_saved.png",
+      "TC-26_login.png"
+    ],
+    "duration_s": 2.37,
+    "executed_at": "2026-12-17 11:34:42",
+    "round": 1
+  },
+  {
+    "id": "TC-27",
+    "module": "User management",
+    "scenario": "Delete a user",
+    "type": "Positive",
+    "technique": "EP (valid)",
+    "preconditions": "TC-22 created qa_len8_<round>",
+    "steps": [
+      "Open user edit > Delete",
+      "Confirm 'Yes, delete'"
+    ],
+    "data": "qa_len8_<round>",
+    "expected": "User removed from the list; success message",
+    "requirement": "FR-09",
+    "actual": "Message 'User 'qa_len8_r1' deleted.'; user still listed: False",
+    "status": "Pass",
+    "evidence": [
+      "TC-27.png"
+    ],
+    "duration_s": 1.89,
+    "executed_at": "2026-12-17 11:34:44",
+    "round": 1
+  },
+  {
+    "id": "TC-28",
+    "module": "User management",
+    "scenario": "Editor (non-admin) tries to open user management",
+    "type": "Negative",
+    "technique": "Decision table (role x action)",
+    "preconditions": "Logged in as 'editor' (Editors group)",
+    "steps": [
+      "Log in as editor",
+      "Open /admin/users/"
+    ],
+    "data": "editor",
+    "expected": "Access denied; editor redirected with a permission message",
+    "requirement": "FR-09, FR-10",
+    "actual": "Redirected to /admin/ - 'Sorry, you do not have permission to access this area.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-28.png"
+    ],
+    "duration_s": 1.12,
+    "executed_at": "2026-12-17 11:34:45",
+    "round": 1
+  },
+  {
+    "id": "TC-29",
+    "module": "Content (blog posts)",
+    "scenario": "Create a blog post and save as draft",
+    "type": "Positive",
+    "technique": "EP (valid)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Pages > Blog > Add child page > Blog page",
+      "Enter title and introduction",
+      "Click 'Save draft'"
+    ],
+    "data": "Title='QA Sourdough Diary <round>'",
+    "expected": "Page created as Draft; success message; not visible on public site",
+    "requirement": "FR-02",
+    "actual": "Message 'Page 'QA Sourdough Diary r1' created. | See our page metadata guide for more inf'; page id=85; public URL /blog/qa-sourdough-diary-r1/ -> HTTP 404",
+    "status": "Pass",
+    "evidence": [
+      "TC-29.png"
+    ],
+    "duration_s": 3.6,
+    "executed_at": "2026-12-17 11:34:49",
+    "round": 1
+  },
+  {
+    "id": "TC-30",
+    "module": "Content (blog posts)",
+    "scenario": "Publish the draft blog post",
+    "type": "Positive",
+    "technique": "State transition (draft -> live)",
+    "preconditions": "TC-29 draft exists",
+    "steps": [
+      "Open the draft",
+      "More actions > Publish"
+    ],
+    "data": "Page from TC-29",
+    "expected": "Page becomes Live and is reachable on the public site (HTTP 200)",
+    "requirement": "FR-02",
+    "actual": "Message 'Page 'QA Sourdough Diary r1' has been published. View live Edit'; public page HTTP 200",
+    "status": "Pass",
+    "evidence": [
+      "TC-30_admin.png",
+      "TC-30_public.png"
+    ],
+    "duration_s": 3.2,
+    "executed_at": "2026-12-17 11:34:52",
+    "round": 1
+  },
+  {
+    "id": "TC-31",
+    "module": "Content (blog posts)",
+    "scenario": "Create a page with an empty title",
+    "type": "Negative",
+    "technique": "BVA (length 0) / EP",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add Blog page",
+      "Leave title empty",
+      "Save draft"
+    ],
+    "data": "Title=''",
+    "expected": "Validation error 'This field is required'; page not created",
+    "requirement": "FR-02",
+    "actual": "Stayed on add form; errors: 'The page could not be created due to validation errors. Go to the first error | This field is required. | This field is required. The page title as yo'",
+    "status": "Pass",
+    "evidence": [
+      "TC-31.png"
+    ],
+    "duration_s": 3.94,
+    "executed_at": "2026-12-17 11:34:56",
+    "round": 1
+  },
+  {
+    "id": "TC-32",
+    "module": "Content (blog posts)",
+    "scenario": "Title of exactly 255 characters (maximum)",
+    "type": "Positive",
+    "technique": "BVA (max)",
+    "preconditions": "Logged in as admin; title max_length=255",
+    "steps": [
+      "Open Add Blog page",
+      "Enter a 255-char title",
+      "Save draft"
+    ],
+    "data": "'T'*255",
+    "expected": "Page saved",
+    "requirement": "FR-02",
+    "actual": "Result: saved",
+    "status": "Pass",
+    "evidence": [
+      "TC-32.png"
+    ],
+    "duration_s": 3.56,
+    "executed_at": "2026-12-17 11:35:00",
+    "round": 1
+  },
+  {
+    "id": "TC-33",
+    "module": "Content (blog posts)",
+    "scenario": "Title of 256 characters (maximum + 1)",
+    "type": "Negative",
+    "technique": "BVA (max+1)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Remove client maxlength",
+      "Enter a 256-char title",
+      "Save draft"
+    ],
+    "data": "'T'*256",
+    "expected": "Server rejects: at most 255 characters",
+    "requirement": "FR-02",
+    "actual": "Errors: 'The page could not be created due to validation errors. Go to the first error | Ensure this value has at most 255 characters (it has 256). | Ensure this value h'",
+    "status": "Pass",
+    "evidence": [
+      "TC-33.png"
+    ],
+    "duration_s": 3.97,
+    "executed_at": "2026-12-17 11:35:04",
+    "round": 1
+  },
+  {
+    "id": "TC-34",
+    "module": "Content (blog posts)",
+    "scenario": "Create a page with a duplicate slug under the same parent",
+    "type": "Negative",
+    "technique": "EP (invalid: duplicate)",
+    "preconditions": "Blog already has slug 'wild-yeast'",
+    "steps": [
+      "Open Add Blog page",
+      "Title 'Duplicate', slug 'wild-yeast'",
+      "Save draft"
+    ],
+    "data": "slug=wild-yeast",
+    "expected": "Error: slug already in use; page not created",
+    "requirement": "FR-02",
+    "actual": "Errors: 'The page could not be created due to validation errors. Go to the first error | The slug 'wild-yeast' is already in use within the parent page. | The slug 'wild'",
+    "status": "Pass",
+    "evidence": [
+      "TC-34.png"
+    ],
+    "duration_s": 3.96,
+    "executed_at": "2026-12-17 11:35:08",
+    "round": 1
+  },
+  {
+    "id": "TC-35",
+    "module": "Content (blog posts)",
+    "scenario": "Create a page with an invalid slug",
+    "type": "Negative",
+    "technique": "EP (invalid characters)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add Blog page",
+      "Enter slug 'my post!!'",
+      "Save draft"
+    ],
+    "data": "slug='my post!!'",
+    "expected": "Validation error for slug; page not created",
+    "requirement": "FR-02",
+    "actual": "Errors: 'The page could not be created due to validation errors. Go to the first error | Enter a valid \u201cslug\u201d consisting of Unicode letters, numbers, underscores, or hyp'",
+    "status": "Pass",
+    "evidence": [
+      "TC-35.png"
+    ],
+    "duration_s": 3.97,
+    "executed_at": "2026-12-17 11:35:12",
+    "round": 1
+  },
+  {
+    "id": "TC-36",
+    "module": "Content (blog posts)",
+    "scenario": "Edit a published post and re-publish",
+    "type": "Positive",
+    "technique": "State transition (live -> live+draft -> live)",
+    "preconditions": "TC-30 post is live",
+    "steps": [
+      "Open the post",
+      "Change title",
+      "Save draft (public still shows old title)",
+      "Publish"
+    ],
+    "data": "New title 'QA Sourdough Diary <round> (edited)'",
+    "expected": "Draft changes hidden until publish; after publish the public page shows the new title",
+    "requirement": "FR-03",
+    "actual": "Draft saved: public showed edited title before publish=False; after publish=True",
+    "status": "Pass",
+    "evidence": [
+      "TC-36.png",
+      "TC-36_public.png"
+    ],
+    "duration_s": 4.19,
+    "executed_at": "2026-12-17 11:35:16",
+    "round": 1
+  },
+  {
+    "id": "TC-37",
+    "module": "Content (blog posts)",
+    "scenario": "Revision history records each change",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "TC-36 executed",
+    "steps": [
+      "Open page History"
+    ],
+    "data": "Page from TC-29",
+    "expected": "History lists creation, draft save and publish events",
+    "requirement": "FR-03",
+    "actual": "8 history entries listed (contains 'publish': True)",
+    "status": "Pass",
+    "evidence": [
+      "TC-37.png"
+    ],
+    "duration_s": 1.24,
+    "executed_at": "2026-12-17 11:35:17",
+    "round": 1
+  },
+  {
+    "id": "TC-38",
+    "module": "Content (blog posts)",
+    "scenario": "Preview a draft before publishing",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "TC-29 page exists",
+    "steps": [
+      "Edit page, change intro, Save draft",
+      "Open 'View draft'"
+    ],
+    "data": "Intro 'Preview marker <round>'",
+    "expected": "Draft view renders the unpublished change",
+    "requirement": "FR-03",
+    "actual": "Draft view contains the unpublished text: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-38.png"
+    ],
+    "duration_s": 3.33,
+    "executed_at": "2026-12-17 11:35:20",
+    "round": 1
+  },
+  {
+    "id": "TC-39",
+    "module": "Content (blog posts)",
+    "scenario": "Schedule a post to go live in the future",
+    "type": "Positive",
+    "technique": "State transition (draft -> scheduled)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Create page",
+      "Set schedule: go-live = now + 2 days",
+      "Publish"
+    ],
+    "data": "go_live_at = today+2d",
+    "expected": "Page status 'Scheduled'; not visible publicly yet",
+    "requirement": "FR-03",
+    "actual": "Message 'Page 'QA Scheduled r1' created and scheduled for publishing. Edit'; public URL HTTP 404; 'scheduled' shown: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-39.png"
+    ],
+    "duration_s": 2.7,
+    "executed_at": "2026-12-17 11:35:23",
+    "round": 1
+  },
+  {
+    "id": "TC-40",
+    "module": "Content (blog posts)",
+    "scenario": "Expiry date earlier than go-live date",
+    "type": "Negative",
+    "technique": "Decision table (dates)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Create page",
+      "go-live = +5 days, expiry = +1 day",
+      "Publish"
+    ],
+    "data": "go_live_at=+5d, expire_at=+1d",
+    "expected": "Validation error: go-live must be before expiry",
+    "requirement": "FR-03",
+    "actual": "Errors: 'The page could not be created due to validation errors. Go to the first error | Go live date/time must be before expiry date/time | Go live date/time must be be'",
+    "status": "Pass",
+    "evidence": [
+      "TC-40.png"
+    ],
+    "duration_s": 3.31,
+    "executed_at": "2026-12-17 11:35:26",
+    "round": 1
+  },
+  {
+    "id": "TC-41",
+    "module": "Content (blog posts)",
+    "scenario": "Script tag in a page title is not executed",
+    "type": "Negative",
+    "technique": "Security / error guessing",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Create post titled <script>alert('xss')</script> QA",
+      "Publish",
+      "Open public page"
+    ],
+    "data": "<script>alert('xss')</script> QA",
+    "expected": "Title shown as text; no JavaScript dialog; HTML escaped",
+    "requirement": "NFR-03",
+    "actual": "Dialogs fired: 0; raw script tag in HTML: False",
+    "status": "Pass",
+    "evidence": [
+      "TC-41.png"
+    ],
+    "duration_s": 3.73,
+    "executed_at": "2026-12-17 11:35:30",
+    "round": 1
+  },
+  {
+    "id": "TC-42",
+    "module": "Content (blog posts)",
+    "scenario": "Unpublish a live post",
+    "type": "Positive",
+    "technique": "State transition (live -> draft)",
+    "preconditions": "TC-30 post is live",
+    "steps": [
+      "Open page > Unpublish",
+      "Confirm"
+    ],
+    "data": "Post from TC-29",
+    "expected": "Public URL returns 404; page remains in admin as Draft",
+    "requirement": "FR-04",
+    "actual": "Message 'Page 'QA Sourdough Diary r1 (edited)' unpublished. Edit'; public URL HTTP 404",
+    "status": "Pass",
+    "evidence": [
+      "TC-42.png"
+    ],
+    "duration_s": 1.48,
+    "executed_at": "2026-12-17 11:35:31",
+    "round": 1
+  },
+  {
+    "id": "TC-43",
+    "module": "Content (blog posts)",
+    "scenario": "Delete a page",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "TC-29 page exists",
+    "steps": [
+      "Open page > Delete",
+      "Confirm 'Yes, delete it'"
+    ],
+    "data": "Post from TC-29",
+    "expected": "Page removed (admin edit URL 404); public URL 404",
+    "requirement": "FR-04",
+    "actual": "Message 'Page 'QA Sourdough Diary r1 (edited)' deleted.'; admin edit URL now HTTP 404",
+    "status": "Pass",
+    "evidence": [
+      "TC-43_confirm.png",
+      "TC-43.png"
+    ],
+    "duration_s": 1.59,
+    "executed_at": "2026-12-17 11:35:33",
+    "round": 1
+  },
+  {
+    "id": "TC-44",
+    "module": "Content (blog posts)",
+    "scenario": "Copy an existing page",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "Blog post 'wild-yeast' exists",
+    "steps": [
+      "Open page > Copy",
+      "New title/slug",
+      "Submit"
+    ],
+    "data": "new_slug=qa-copy-<round>",
+    "expected": "Copy created as a draft under the same parent",
+    "requirement": "FR-02",
+    "actual": "Message 'Page 'Tracking Wild Yeast' copied. Edit'; copy listed: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-44.png"
+    ],
+    "duration_s": 1.48,
+    "executed_at": "2026-12-17 11:35:35",
+    "round": 1
+  },
+  {
+    "id": "TC-45",
+    "module": "Content (blog posts)",
+    "scenario": "Locked page cannot be edited by another user",
+    "type": "Negative",
+    "technique": "State transition (unlocked -> locked)",
+    "preconditions": "Admin locks blog post 'Tracking Wild Yeast'",
+    "steps": [
+      "Admin locks page",
+      "Editor opens edit view",
+      "Admin unlocks"
+    ],
+    "data": "Page id 62",
+    "expected": "Editor sees the page is locked and cannot save changes",
+    "requirement": "FR-03",
+    "actual": "Editor view mentions 'locked': True; save button usable: False",
+    "status": "Pass",
+    "evidence": [
+      "TC-45.png"
+    ],
+    "duration_s": 3.29,
+    "executed_at": "2026-12-17 11:35:38",
+    "round": 1
+  },
+  {
+    "id": "TC-46",
+    "module": "Moderation workflow",
+    "scenario": "Editor submits a page for moderation",
+    "type": "Positive",
+    "technique": "State transition (draft -> in moderation)",
+    "preconditions": "'Moderators approval' workflow active on site root",
+    "steps": [
+      "Log in as editor",
+      "Create blog page",
+      "Submit to Moderators approval"
+    ],
+    "data": "Title 'QA Workflow <round>'",
+    "expected": "Page enters 'In Moderation'; not public",
+    "requirement": "FR-05",
+    "actual": "Message 'Page 'QA Workflow r1' created and submitted for moderation. View draft Edit'; page id 90; public 404: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-46.png"
+    ],
+    "duration_s": 2.86,
+    "executed_at": "2026-12-17 11:35:41",
+    "round": 1
+  },
+  {
+    "id": "TC-47",
+    "module": "Moderation workflow",
+    "scenario": "Editor cannot publish directly (forged publish request)",
+    "type": "Negative",
+    "technique": "Decision table (role x action) / Security",
+    "preconditions": "Editors group lacks publish permission; editor owns an unlocked draft",
+    "steps": [
+      "As editor create and save a draft (not submitted)",
+      "Inject a hidden 'action-publish' button into the edit form and submit it"
+    ],
+    "data": "Forged POST action-publish",
+    "expected": "Publish is refused/ignored; page stays unpublished (public URL 404)",
+    "requirement": "FR-05, FR-10",
+    "actual": "After forged publish the server responded: 'Page 'QA Forged publish r1' has been updated. | See our page metadata guide for more infor'; public URL HTTP 404",
+    "status": "Pass",
+    "evidence": [
+      "TC-47.png"
+    ],
+    "duration_s": 4.68,
+    "executed_at": "2026-12-17 11:35:45",
+    "round": 1
+  },
+  {
+    "id": "TC-48",
+    "module": "Moderation workflow",
+    "scenario": "Moderator approves the submitted page",
+    "type": "Positive",
+    "technique": "State transition (in moderation -> live)",
+    "preconditions": "TC-46 page in moderation",
+    "steps": [
+      "Log in as moderator",
+      "Open the page",
+      "Click Approve (and publish)"
+    ],
+    "data": "moderator",
+    "expected": "Page published; public URL 200",
+    "requirement": "FR-05",
+    "actual": "Moderator clicked 'Approve and Publish' -> 'Page 'QA Workflow r1' has been updated.'; public URL HTTP 200",
+    "status": "Pass",
+    "evidence": [
+      "TC-48_before.png",
+      "TC-48.png"
+    ],
+    "duration_s": 2.96,
+    "executed_at": "2026-12-17 11:35:48",
+    "round": 1
+  },
+  {
+    "id": "TC-49",
+    "module": "Media library",
+    "scenario": "Upload a valid JPEG image",
+    "type": "Positive",
+    "technique": "EP (valid file type)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Images > Add an image",
+      "Title + choose valid_bread.jpg",
+      "Upload"
+    ],
+    "data": "valid_bread.jpg (1200x800, 34 KB)",
+    "expected": "Image saved and listed in the library",
+    "requirement": "FR-06",
+    "actual": "Message 'There is 1 match'; image listed: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-49.png",
+      "TC-49_listing.png"
+    ],
+    "duration_s": 2.49,
+    "executed_at": "2026-12-17 11:35:51",
+    "round": 1
+  },
+  {
+    "id": "TC-50",
+    "module": "Media library",
+    "scenario": "Upload a text file renamed to .jpg",
+    "type": "Negative",
+    "technique": "EP (invalid: content/extension mismatch)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Images > Add",
+      "Choose fake_image.jpg (plain text)",
+      "Upload"
+    ],
+    "data": "fake_image.jpg",
+    "expected": "Rejected: not a valid image",
+    "requirement": "FR-06, NFR-03",
+    "actual": "Errors: 'The image could not be created due to errors. Go to the first error | Upload a valid image. The file you uploaded was either not an image or a corrupted image. '",
+    "status": "Pass",
+    "evidence": [
+      "TC-50.png"
+    ],
+    "duration_s": 1.36,
+    "executed_at": "2026-12-17 11:35:52",
+    "round": 1
+  },
+  {
+    "id": "TC-51",
+    "module": "Media library",
+    "scenario": "Upload an executable as an image",
+    "type": "Negative",
+    "technique": "EP (invalid extension)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Images > Add",
+      "Choose script.exe",
+      "Upload"
+    ],
+    "data": "script.exe",
+    "expected": "Rejected: unsupported file extension",
+    "requirement": "FR-06, NFR-03",
+    "actual": "Errors: 'The image could not be created due to errors. Go to the first error | Upload a valid image. The file you uploaded was either not an image or a corrupted image. '",
+    "status": "Pass",
+    "evidence": [
+      "TC-51.png"
+    ],
+    "duration_s": 1.33,
+    "executed_at": "2026-12-17 11:35:54",
+    "round": 1
+  },
+  {
+    "id": "TC-52",
+    "module": "Media library",
+    "scenario": "Upload image of exactly 10 MiB (limit)",
+    "type": "Positive",
+    "technique": "BVA (max)",
+    "preconditions": "Max upload size = 10 MiB (10,485,760 bytes)",
+    "steps": [
+      "Images > Add",
+      "Choose 10,485,760-byte PNG",
+      "Upload"
+    ],
+    "data": "size_limit_exact.png",
+    "expected": "Accepted",
+    "requirement": "FR-06",
+    "actual": "Result: accepted",
+    "status": "Pass",
+    "evidence": [
+      "TC-52.png"
+    ],
+    "duration_s": 1.89,
+    "executed_at": "2026-12-17 11:35:55",
+    "round": 1
+  },
+  {
+    "id": "TC-53",
+    "module": "Media library",
+    "scenario": "Upload image of 10 MiB + 1 byte",
+    "type": "Negative",
+    "technique": "BVA (max+1)",
+    "preconditions": "Max upload size = 10 MiB",
+    "steps": [
+      "Images > Add",
+      "Choose 10,485,761-byte PNG",
+      "Upload"
+    ],
+    "data": "size_limit_plus1.png",
+    "expected": "Rejected: file too large (max 10.0 MB)",
+    "requirement": "FR-06",
+    "actual": "Errors: 'The image could not be created due to errors. Go to the first error | This file is too big (10.0 MB). Maximum filesize 10.0 MB. | This file is too big (10.0 MB)'",
+    "status": "Pass",
+    "evidence": [
+      "TC-53.png"
+    ],
+    "duration_s": 1.36,
+    "executed_at": "2026-12-17 11:35:57",
+    "round": 1
+  },
+  {
+    "id": "TC-54",
+    "module": "Media library",
+    "scenario": "Upload a PDF document",
+    "type": "Positive",
+    "technique": "EP (valid)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Documents > Add",
+      "Title + menu.pdf",
+      "Upload",
+      "Download it from its public URL"
+    ],
+    "data": "menu.pdf",
+    "expected": "Document stored and downloadable (HTTP 200)",
+    "requirement": "FR-06",
+    "actual": "Message 'There is 1 match'; download link ['/documents/3/menu.pdf'] -> HTTP 200",
+    "status": "Pass",
+    "evidence": [
+      "TC-54.png"
+    ],
+    "duration_s": 1.68,
+    "executed_at": "2026-12-17 11:35:58",
+    "round": 1
+  },
+  {
+    "id": "TC-55",
+    "module": "Media library",
+    "scenario": "Download recipe PDFs linked from public recipe pages",
+    "type": "Positive",
+    "technique": "Positive flow / link check",
+    "preconditions": "Demo content loaded (load_initial_data)",
+    "steps": [
+      "Open /recipes/southern-cornbread/ and /recipes/mincemeat-tart/",
+      "Click the cookbook PDF links"
+    ],
+    "data": "/documents/1/..., /documents/2/...",
+    "expected": "Both PDFs download (HTTP 200)",
+    "requirement": "FR-06",
+    "actual": "/documents/2/Cookbook_Skillet_Cornbread_CUlyevp.pdf -> HTTP 404; /documents/1/Cookbook_Christmas_Mince_Pies_Meat-Free.pdf -> HTTP 404",
+    "status": "Fail",
+    "evidence": [
+      "TC-55_recipe.png",
+      "TC-55_download.png"
+    ],
+    "duration_s": 0.76,
+    "executed_at": "2026-12-17 11:35:59",
+    "round": 1
+  },
+  {
+    "id": "TC-56",
+    "module": "Media library",
+    "scenario": "Delete an uploaded image",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "TC-49 image exists",
+    "steps": [
+      "Open image > Delete",
+      "Confirm"
+    ],
+    "data": "QA Bread <round>",
+    "expected": "Image removed from library",
+    "requirement": "FR-06",
+    "actual": "Message 'Image 'QA Bread r1' deleted.'; image edit URL now HTTP 404",
+    "status": "Pass",
+    "evidence": [
+      "TC-56.png"
+    ],
+    "duration_s": 1.65,
+    "executed_at": "2026-12-17 11:36:01",
+    "round": 1
+  },
+  {
+    "id": "TC-57",
+    "module": "Search",
+    "scenario": "Public search for an existing term",
+    "type": "Positive",
+    "technique": "EP (valid: matching term)",
+    "preconditions": "Demo content loaded",
+    "steps": [
+      "Type 'bread' in the site search box",
+      "Submit"
+    ],
+    "data": "q=bread",
+    "expected": "Result list with at least one matching page",
+    "requirement": "FR-07",
+    "actual": "8 results listed; intro: 'You searched for \u201cbread\u201d, 8 results found.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-57.png"
+    ],
+    "duration_s": 0.97,
+    "executed_at": "2026-12-17 11:36:02",
+    "round": 1
+  },
+  {
+    "id": "TC-58",
+    "module": "Search",
+    "scenario": "Public search for a term with no matches",
+    "type": "Negative",
+    "technique": "EP (valid: non-matching)",
+    "preconditions": "None",
+    "steps": [
+      "Search for 'zzqqxx'"
+    ],
+    "data": "q=zzqqxx",
+    "expected": "Friendly 'No results found' message",
+    "requirement": "FR-07",
+    "actual": "Message shown: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-58.png"
+    ],
+    "duration_s": 0.24,
+    "executed_at": "2026-12-17 11:36:02",
+    "round": 1
+  },
+  {
+    "id": "TC-59",
+    "module": "Search",
+    "scenario": "Search with empty query",
+    "type": "Negative",
+    "technique": "BVA (length 0)",
+    "preconditions": "None",
+    "steps": [
+      "Open /search/?q="
+    ],
+    "data": "q=''",
+    "expected": "Page loads without error (HTTP 200)",
+    "requirement": "FR-07",
+    "actual": "HTTP 200",
+    "status": "Pass",
+    "evidence": [
+      "TC-59.png"
+    ],
+    "duration_s": 0.24,
+    "executed_at": "2026-12-17 11:36:02",
+    "round": 1
+  },
+  {
+    "id": "TC-60",
+    "module": "Search",
+    "scenario": "Search with a 5,000-character query",
+    "type": "Negative",
+    "technique": "BVA (very long input)",
+    "preconditions": "None",
+    "steps": [
+      "Open /search/?q=<5000 x 'a'>"
+    ],
+    "data": "q='a'*5000",
+    "expected": "No server error; handled gracefully",
+    "requirement": "FR-07, NFR-04",
+    "actual": "HTTP 200 in 0.03s",
+    "status": "Pass",
+    "evidence": [
+      "TC-60.png"
+    ],
+    "duration_s": 0.25,
+    "executed_at": "2026-12-17 11:36:03",
+    "round": 1
+  },
+  {
+    "id": "TC-61",
+    "module": "Search",
+    "scenario": "Script injection in the search box",
+    "type": "Negative",
+    "technique": "Security / error guessing",
+    "preconditions": "None",
+    "steps": [
+      "Search for <script>alert(1)</script>"
+    ],
+    "data": "q=<script>alert(1)</script>",
+    "expected": "Query echoed as escaped text; no script execution",
+    "requirement": "NFR-03",
+    "actual": "Dialogs: 0; unescaped in HTML: False",
+    "status": "Pass",
+    "evidence": [
+      "TC-61.png"
+    ],
+    "duration_s": 0.84,
+    "executed_at": "2026-12-17 11:36:03",
+    "round": 1
+  },
+  {
+    "id": "TC-62",
+    "module": "Search",
+    "scenario": "Admin page search finds content by title",
+    "type": "Positive",
+    "technique": "EP (valid)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Use admin search with 'yeast'"
+    ],
+    "data": "q=yeast",
+    "expected": "'Tracking Wild Yeast' appears in results",
+    "requirement": "FR-07",
+    "actual": "'Tracking Wild Yeast' found: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-62.png"
+    ],
+    "duration_s": 1.06,
+    "executed_at": "2026-12-17 11:36:04",
+    "round": 1
+  },
+  {
+    "id": "TC-63",
+    "module": "Categories (snippets)",
+    "scenario": "Create a new bread type category",
+    "type": "Positive",
+    "technique": "EP (valid)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Breads > Bread types > Add",
+      "Title 'QA Sourdough <round>'",
+      "Save"
+    ],
+    "data": "QA Sourdough <round>",
+    "expected": "Category saved and listed",
+    "requirement": "FR-08",
+    "actual": "Listed after save: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-63.png"
+    ],
+    "duration_s": 1.61,
+    "executed_at": "2026-12-17 11:36:06",
+    "round": 1
+  },
+  {
+    "id": "TC-64",
+    "module": "Categories (snippets)",
+    "scenario": "Create a bread type with an empty title",
+    "type": "Negative",
+    "technique": "EP (invalid: empty)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Breads > Bread types > Add",
+      "Leave title empty",
+      "Save"
+    ],
+    "data": "title=''",
+    "expected": "Validation error; nothing saved",
+    "requirement": "FR-08",
+    "actual": "Errors: 'The bread type could not be created due to errors. Go to the first error | This field is required.'",
+    "status": "Pass",
+    "evidence": [
+      "TC-64.png"
+    ],
+    "duration_s": 1.33,
+    "executed_at": "2026-12-17 11:36:07",
+    "round": 1
+  },
+  {
+    "id": "TC-65",
+    "module": "Categories (snippets)",
+    "scenario": "Filter public breads by category",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "Breads have bread types",
+    "steps": [
+      "Open /breads/",
+      "Check bread type labels shown"
+    ],
+    "data": "/breads/",
+    "expected": "Bread listing renders with category information",
+    "requirement": "FR-08",
+    "actual": "HTTP 200; 11 bread links listed",
+    "status": "Pass",
+    "evidence": [
+      "TC-65.png"
+    ],
+    "duration_s": 0.69,
+    "executed_at": "2026-12-17 11:36:08",
+    "round": 1
+  },
+  {
+    "id": "TC-66",
+    "module": "Contact form",
+    "scenario": "Submit the contact form with valid data",
+    "type": "Positive",
+    "technique": "EP (valid)",
+    "preconditions": "Contact page published",
+    "steps": [
+      "Open /contact-us/",
+      "Fill all fields",
+      "Submit"
+    ],
+    "data": "QA enquiry / QA Tester / qa@example.com",
+    "expected": "Thank-you page shown; submission stored in Forms",
+    "requirement": "FR-11",
+    "actual": "Thank-you page: True; submission visible in admin: True",
+    "status": "Pass",
+    "evidence": [
+      "TC-66.png",
+      "TC-66_admin.png"
+    ],
+    "duration_s": 1.56,
+    "executed_at": "2026-12-17 11:36:10",
+    "round": 1
+  },
+  {
+    "id": "TC-67",
+    "module": "Contact form",
+    "scenario": "Submit the contact form with required fields empty",
+    "type": "Negative",
+    "technique": "EP (invalid: empty)",
+    "preconditions": "None",
+    "steps": [
+      "Open /contact-us/",
+      "Clear every text field (Subject, Name, E-mail, Body)",
+      "Bypass browser 'required' check",
+      "Submit"
+    ],
+    "data": "Subject, Your Name, Your Email, Body = '' (Purpose is a drop-down with no empty option)",
+    "expected": "Form not accepted; 'This field is required' shown under each of the 4 empty required fields",
+    "requirement": "FR-11",
+    "actual": "Form rejected; 1 of 4 'This field is required' messages displayed - errors of Name, E-mail and Body are not rendered (only Subject's are)",
+    "status": "Fail",
+    "evidence": [
+      "TC-67.png"
+    ],
+    "duration_s": 0.53,
+    "executed_at": "2026-12-17 11:47:17",
+    "round": 1
+  },
+  {
+    "id": "TC-68",
+    "module": "Contact form",
+    "scenario": "Submit the contact form with an invalid e-mail",
+    "type": "Negative",
+    "technique": "EP (invalid format)",
+    "preconditions": "None",
+    "steps": [
+      "Fill form with e-mail 'qa.example.com'",
+      "Submit"
+    ],
+    "data": "qa.example.com",
+    "expected": "Rejected with e-mail validation error",
+    "requirement": "FR-11",
+    "actual": "Submission rejected: True; e-mail error message displayed to user: False (form re-displayed with no explanation)",
+    "status": "Fail",
+    "evidence": [
+      "TC-68.png"
+    ],
+    "duration_s": 0.58,
+    "executed_at": "2026-12-17 11:36:11",
+    "round": 1
+  },
+  {
+    "id": "TC-69",
+    "module": "Redirects",
+    "scenario": "Create a URL redirect",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Settings > Redirects > Add",
+      "From /qa-old-<round>/ to /blog/",
+      "Save",
+      "Open old URL"
+    ],
+    "data": "/qa-old-<round>/ -> /blog/",
+    "expected": "Old URL redirects (301/302) to the blog",
+    "requirement": "FR-12",
+    "actual": "HTTP 301 -> http://127.0.0.1:8000/blog/",
+    "status": "Pass",
+    "evidence": [
+      "TC-69.png"
+    ],
+    "duration_s": 1.49,
+    "executed_at": "2026-12-17 11:36:12",
+    "round": 1
+  },
+  {
+    "id": "TC-70",
+    "module": "Public API",
+    "scenario": "Read-only API lists only live pages",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "Draft page exists (TC-29 / TC-46 drafts)",
+    "steps": [
+      "GET /api/v2/pages/?type=blog.BlogPage&limit=20"
+    ],
+    "data": "API v2",
+    "expected": "JSON list returned; unpublished drafts are not exposed",
+    "requirement": "FR-12",
+    "actual": "HTTP 200; 8 live blog pages; draft/scheduled leaked: []",
+    "status": "Pass",
+    "evidence": [
+      "TC-70.png"
+    ],
+    "duration_s": 0.27,
+    "executed_at": "2026-12-17 11:36:13",
+    "round": 1
+  },
+  {
+    "id": "TC-71",
+    "module": "Public API",
+    "scenario": "Write API without credentials",
+    "type": "Negative",
+    "technique": "EP (invalid: anonymous)",
+    "preconditions": "None",
+    "steps": [
+      "POST /api/v3-preview/documents/ without Authorization header"
+    ],
+    "data": "multipart file",
+    "expected": "HTTP 401 Unauthorized",
+    "requirement": "NFR-03",
+    "actual": "HTTP 401: {\"type\":\"about:blank\",\"title\":\"Unauthorized\",\"status\":401,\"detail\":\"Unauthorized",
+    "status": "Pass",
+    "evidence": [],
+    "duration_s": 0.0,
+    "executed_at": "2026-12-17 11:36:13",
+    "round": 1
+  },
+  {
+    "id": "TC-72",
+    "module": "Public API",
+    "scenario": "Write API using the token published in the project's .env.example",
+    "type": "Negative",
+    "technique": "Security / error guessing",
+    "preconditions": "Installation done per readme (cp .env.example .env; load_initial_data)",
+    "steps": [
+      "GET and POST /api/v3-preview/documents/ with 'Authorization: Bearer <token from .env.example>'"
+    ],
+    "data": "Publicly known token",
+    "expected": "Token must not be valid on an installed site (HTTP 401)",
+    "requirement": "NFR-03",
+    "actual": "POST -> HTTP 422 (token accepted, request reached validation)",
+    "status": "Fail",
+    "evidence": [],
+    "duration_s": 0.02,
+    "executed_at": "2026-12-17 11:36:13",
+    "round": 1
+  },
+  {
+    "id": "TC-73",
+    "module": "Error handling",
+    "scenario": "Request a non-existent public URL",
+    "type": "Negative",
+    "technique": "Error guessing",
+    "preconditions": "None",
+    "steps": [
+      "Open /this-page-does-not-exist/"
+    ],
+    "data": "/this-page-does-not-exist/",
+    "expected": "Branded 404 page with no technical/configuration details",
+    "requirement": "NFR-03, NFR-02",
+    "actual": "HTTP 404; technical URL-pattern list disclosed: True",
+    "status": "Fail",
+    "evidence": [
+      "TC-73.png"
+    ],
+    "duration_s": 0.15,
+    "executed_at": "2026-12-17 11:36:13",
+    "round": 1
+  },
+  {
+    "id": "TC-74",
+    "module": "Error handling",
+    "scenario": "Submit an admin form without CSRF token",
+    "type": "Negative",
+    "technique": "Security",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "POST /admin/redirects/add/ without csrfmiddlewaretoken"
+    ],
+    "data": "forged POST",
+    "expected": "HTTP 403 Forbidden (CSRF verification failed)",
+    "requirement": "NFR-03",
+    "actual": "HTTP 403",
+    "status": "Pass",
+    "evidence": [],
+    "duration_s": 0.7,
+    "executed_at": "2026-12-17 11:36:13",
+    "round": 1
+  },
+  {
+    "id": "TC-75",
+    "module": "Search",
+    "scenario": "Public search for a term containing a double quote (12\" baguette)",
+    "type": "Negative",
+    "technique": "Error guessing / EP (special characters)",
+    "preconditions": "None",
+    "steps": [
+      "Type 12\" baguette in the site search box",
+      "Submit"
+    ],
+    "data": "q=12\" baguette",
+    "expected": "Search handled gracefully (results or 'No results'), HTTP 200",
+    "requirement": "FR-07, NFR-04",
+    "actual": "HTTP 500 for 12\" baguette; other inputs: {'12%22%20baguette': 500, '%22': 500, 'a%00b': 500}",
+    "status": "Fail",
+    "evidence": [
+      "TC-75.png"
+    ],
+    "duration_s": 0.33,
+    "executed_at": "2026-12-17 11:36:14",
+    "round": 1
+  },
+  {
+    "id": "TC-76",
+    "module": "Media library",
+    "scenario": "Search the image and document libraries with a double quote",
+    "type": "Negative",
+    "technique": "Error guessing / EP (special characters)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Images, type \" in the search box",
+      "Open Documents, type \" in the search box"
+    ],
+    "data": "q=\"",
+    "expected": "Library search handles the input (HTTP 200, no server error)",
+    "requirement": "FR-06, FR-07",
+    "actual": "Images search HTTP 500; Documents search HTTP 500",
+    "status": "Fail",
+    "evidence": [
+      "TC-76_images.png",
+      "TC-76_documents.png"
+    ],
+    "duration_s": 1.05,
+    "executed_at": "2026-12-17 11:36:15",
+    "round": 1
+  },
+  {
+    "id": "TC-77",
+    "module": "Public API",
+    "scenario": "API page search with a double quote",
+    "type": "Negative",
+    "technique": "Error guessing",
+    "preconditions": "None",
+    "steps": [
+      "GET /api/v2/pages/?search=12\""
+    ],
+    "data": "search=12\"",
+    "expected": "HTTP 200 (or 400 with a JSON error), never 500",
+    "requirement": "FR-12, NFR-04",
+    "actual": "HTTP 500",
+    "status": "Fail",
+    "evidence": [
+      "TC-77.png"
+    ],
+    "duration_s": 0.25,
+    "executed_at": "2026-12-17 11:36:15",
+    "round": 1
+  },
+  {
+    "id": "TC-78",
+    "module": "Media library",
+    "scenario": "Images render on public pages",
+    "type": "Positive",
+    "technique": "Positive flow",
+    "preconditions": "Demo content with images loaded",
+    "steps": [
+      "Open /, /breads/, /blog/, /gallery/",
+      "Check every <img> loaded"
+    ],
+    "data": "4 public pages",
+    "expected": "All images load (no broken images)",
+    "requirement": "FR-06",
+    "actual": "43 images checked; broken: none",
+    "status": "Pass",
+    "evidence": [
+      "TC-78.png"
+    ],
+    "duration_s": 5.92,
+    "executed_at": "2026-12-17 11:41:20",
+    "round": 1
+  },
+  {
+    "id": "TC-79",
+    "module": "Contact form",
+    "scenario": "E-mail field is empty when the form is opened",
+    "type": "Negative",
+    "technique": "Error guessing / usability",
+    "preconditions": "Contact page published",
+    "steps": [
+      "Open /contact-us/",
+      "Inspect the 'Your Email' input",
+      "Submit form without touching the e-mail field"
+    ],
+    "data": "Subject/Name/Body filled, e-mail untouched",
+    "expected": "E-mail input is empty (example shown only as placeholder); submission without an e-mail is rejected",
+    "requirement": "FR-11",
+    "actual": "E-mail input value='you@example.com', placeholder=''; submission without typing an e-mail accepted: True",
+    "status": "Fail",
+    "evidence": [
+      "TC-79_form.png",
+      "TC-79_submitted.png"
+    ],
+    "duration_s": 0.56,
+    "executed_at": "2026-12-17 11:47:17",
+    "round": 1
+  },
+  {
+    "id": "TC-80",
+    "module": "Content (blog posts)",
+    "scenario": "Choose a featured image with the image chooser in the page editor",
+    "type": "Positive",
+    "technique": "Positive flow (UI widget)",
+    "preconditions": "Logged in as admin; images exist in the library",
+    "steps": [
+      "Open Add Blog page",
+      "Click 'Choose an image'",
+      "Pick the first image in the chooser dialog"
+    ],
+    "data": "First image in library",
+    "expected": "Chooser dialog opens, lists images and the selected image is shown in the form",
+    "requirement": "FR-02, FR-06",
+    "actual": "Chooser dialog opened; selected image id stored in form: '54'",
+    "status": "Pass",
+    "evidence": [
+      "TC-80_dialog.png",
+      "TC-80.png"
+    ],
+    "duration_s": 4.38,
+    "executed_at": "2026-12-17 11:47:22",
+    "round": 1
+  },
+  {
+    "id": "TC-81",
+    "module": "Media library",
+    "scenario": "Upload image of 10 MiB - 1 byte (just below the limit)",
+    "type": "Positive",
+    "technique": "BVA (max-1)",
+    "preconditions": "Max upload size = 10 MiB",
+    "steps": [
+      "Images > Add",
+      "Choose 10,485,759-byte PNG",
+      "Upload"
+    ],
+    "data": "size_limit_minus1.png",
+    "expected": "Accepted",
+    "requirement": "FR-06",
+    "actual": "Result: accepted",
+    "status": "Pass",
+    "evidence": [
+      "TC-81.png"
+    ],
+    "duration_s": 2.48,
+    "executed_at": "2026-12-17 11:55:01",
+    "round": 1
+  },
+  {
+    "id": "TC-82",
+    "module": "Content (blog posts)",
+    "scenario": "Title of 254 characters (maximum - 1)",
+    "type": "Positive",
+    "technique": "BVA (max-1)",
+    "preconditions": "Logged in as admin",
+    "steps": [
+      "Open Add Blog page",
+      "Enter a 254-char title",
+      "Save draft"
+    ],
+    "data": "'T'*254",
+    "expected": "Page saved",
+    "requirement": "FR-02",
+    "actual": "Result: saved",
+    "status": "Pass",
+    "evidence": [
+      "TC-82.png"
+    ],
+    "duration_s": 3.55,
+    "executed_at": "2026-12-17 11:55:05",
+    "round": 1
+  }
+]

@@ -1,0 +1,491 @@
+{
+  "round": 1,
+  "performance": [
+    {
+      "page": "/",
+      "samples": 20,
+      "mean_ms": 35.3,
+      "p95_ms": 39.5,
+      "max_ms": 40.3
+    },
+    {
+      "page": "/blog/",
+      "samples": 20,
+      "mean_ms": 23.8,
+      "p95_ms": 25.9,
+      "max_ms": 27.5
+    },
+    {
+      "page": "/blog/wild-yeast/",
+      "samples": 20,
+      "mean_ms": 20.5,
+      "p95_ms": 21.9,
+      "max_ms": 22.1
+    },
+    {
+      "page": "/breads/",
+      "samples": 20,
+      "mean_ms": 32.5,
+      "p95_ms": 40.2,
+      "max_ms": 44.9
+    },
+    {
+      "page": "/breads/bagel/",
+      "samples": 20,
+      "mean_ms": 17.0,
+      "p95_ms": 18.6,
+      "max_ms": 21.7
+    },
+    {
+      "page": "/locations/",
+      "samples": 20,
+      "mean_ms": 22.7,
+      "p95_ms": 24.1,
+      "max_ms": 24.2
+    },
+    {
+      "page": "/locations/reykjavik/",
+      "samples": 20,
+      "mean_ms": 21.0,
+      "p95_ms": 23.1,
+      "max_ms": 24.6
+    },
+    {
+      "page": "/recipes/",
+      "samples": 20,
+      "mean_ms": 18.5,
+      "p95_ms": 19.1,
+      "max_ms": 19.2
+    },
+    {
+      "page": "/recipes/hot-cross-bun/",
+      "samples": 20,
+      "mean_ms": 20.8,
+      "p95_ms": 22.4,
+      "max_ms": 26.4
+    },
+    {
+      "page": "/gallery/",
+      "samples": 20,
+      "mean_ms": 21.3,
+      "p95_ms": 22.5,
+      "max_ms": 22.6
+    },
+    {
+      "page": "/about/",
+      "samples": 20,
+      "mean_ms": 15.3,
+      "p95_ms": 18.6,
+      "max_ms": 19.3
+    },
+    {
+      "page": "/contact-us/",
+      "samples": 20,
+      "mean_ms": 15.9,
+      "p95_ms": 16.8,
+      "max_ms": 16.8
+    },
+    {
+      "page": "/search/?q=bread",
+      "samples": 20,
+      "mean_ms": 40.0,
+      "p95_ms": 42.9,
+      "max_ms": 51.0
+    }
+  ],
+  "admin_performance": [
+    {
+      "page": "/admin/",
+      "samples": 5,
+      "mean_load_ms": 239.7,
+      "max_load_ms": 246
+    },
+    {
+      "page": "/admin/pages/61/",
+      "samples": 5,
+      "mean_load_ms": 259.7,
+      "max_load_ms": 270.2
+    },
+    {
+      "page": "/admin/pages/62/edit/",
+      "samples": 5,
+      "mean_load_ms": 458.4,
+      "max_load_ms": 497.1
+    },
+    {
+      "page": "/admin/images/",
+      "samples": 5,
+      "mean_load_ms": 243.3,
+      "max_load_ms": 392.9
+    },
+    {
+      "page": "/admin/users/",
+      "samples": 5,
+      "mean_load_ms": 207.3,
+      "max_load_ms": 221.1
+    }
+  ],
+  "load": [
+    {
+      "users": 1,
+      "requests": 200,
+      "duration_s": 5.71,
+      "throughput_rps": 35.0,
+      "mean_ms": 28.5,
+      "p95_ms": 38.8,
+      "max_ms": 91.5,
+      "errors": 0,
+      "error_rate_pct": 0.0
+    },
+    {
+      "users": 10,
+      "requests": 200,
+      "duration_s": 12.32,
+      "throughput_rps": 16.2,
+      "mean_ms": 610.7,
+      "p95_ms": 759.2,
+      "max_ms": 897.6,
+      "errors": 0,
+      "error_rate_pct": 0.0
+    },
+    {
+      "users": 25,
+      "requests": 200,
+      "duration_s": 11.88,
+      "throughput_rps": 16.8,
+      "mean_ms": 1431.3,
+      "p95_ms": 1831.0,
+      "max_ms": 2708.1,
+      "errors": 0,
+      "error_rate_pct": 0.0
+    },
+    {
+      "users": 50,
+      "requests": 200,
+      "duration_s": 11.46,
+      "throughput_rps": 17.4,
+      "mean_ms": 2716.0,
+      "p95_ms": 4416.2,
+      "max_ms": 5557.8,
+      "errors": 0,
+      "error_rate_pct": 0.0
+    }
+  ],
+  "reliability": {
+    "requests": 1000,
+    "duration_s": 67.7,
+    "status_codes": {
+      "200": 1000
+    },
+    "error_rate_pct": 0.0,
+    "restart_recovery_s": 4.7,
+    "live_pages_before_restart": 37,
+    "live_pages_after_restart": 37,
+    "data_persisted": true,
+    "malformed_requests": {
+      "/search/?q=%00%ff": 500,
+      "/blog/?page=-1": 200,
+      "/blog/?page=abc": 200,
+      "/api/v2/pages/?limit=1000": 400,
+      "/api/v2/pages/999999/": 404
+    }
+  },
+  "compatibility": [
+    {
+      "config": "Desktop 1920x1080",
+      "viewport": "1920x1080",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Desktop_1920x1080_home.png",
+        "NFT-COMPAT_Desktop_1920x1080_login.png",
+        "NFT-COMPAT_Desktop_1920x1080_dashboard.png"
+      ],
+      "nav_links_visible": 10,
+      "admin_login_ok": true,
+      "ok": true
+    },
+    {
+      "config": "Laptop 1366x768",
+      "viewport": "1366x768",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Laptop_1366x768_home.png",
+        "NFT-COMPAT_Laptop_1366x768_login.png",
+        "NFT-COMPAT_Laptop_1366x768_dashboard.png"
+      ],
+      "nav_links_visible": 10,
+      "admin_login_ok": true,
+      "ok": true
+    },
+    {
+      "config": "Tablet iPad (gen 7)",
+      "viewport": "810x1080",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Tablet_iPad_gen_7__home.png",
+        "NFT-COMPAT_Tablet_iPad_gen_7__login.png",
+        "NFT-COMPAT_Tablet_iPad_gen_7__dashboard.png"
+      ],
+      "nav_links_visible": 2,
+      "admin_login_ok": true,
+      "ok": true
+    },
+    {
+      "config": "Mobile iPhone 13",
+      "viewport": "390x664",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Mobile_iPhone_13_home.png",
+        "NFT-COMPAT_Mobile_iPhone_13_login.png",
+        "NFT-COMPAT_Mobile_iPhone_13_dashboard.png"
+      ],
+      "nav_links_visible": 2,
+      "admin_login_ok": true,
+      "ok": true
+    },
+    {
+      "config": "Mobile Pixel 7",
+      "viewport": "412x839",
+      "pages": {
+        "/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/blog/wild-yeast/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/contact-us/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        },
+        "/admin/login/": {
+          "horizontal_overflow": false,
+          "broken_images": 0
+        }
+      },
+      "evidence": [
+        "NFT-COMPAT_Mobile_Pixel_7_home.png",
+        "NFT-COMPAT_Mobile_Pixel_7_login.png",
+        "NFT-COMPAT_Mobile_Pixel_7_dashboard.png"
+      ],
+      "nav_links_visible": 2,
+      "admin_login_ok": true,
+      "ok": true
+    }
+  ],
+  "browser": "Chromium 158.0.8127.88",
+  "security": {
+    "headers": {
+      "X-Frame-Options": "DENY",
+      "X-Content-Type-Options": "nosniff",
+      "Referrer-Policy": "same-origin",
+      "Cross-Origin-Opener-Policy": "same-origin",
+      "Content-Security-Policy": null,
+      "Content-Security-Policy-Report-Only": null,
+      "Strict-Transport-Security": null,
+      "Server": "WSGIServer/0.2 CPython/3.13.18"
+    },
+    "cookies": {
+      "csrftoken": {
+        "secure": false,
+        "httponly": false,
+        "samesite": "Lax"
+      },
+      "sessionid": {
+        "secure": false,
+        "httponly": true,
+        "samesite": "Lax"
+      }
+    },
+    "debug_404_discloses_urlconf": true,
+    "test_helper_routes_exposed": {
+      "/test404/": 200,
+      "/test500/": 200
+    },
+    "django_admin_exposed": 302,
+    "hardcoded_secret_key_in_repo": true,
+    "api_token_in_env_example": true,
+    "django_check_deploy_warnings": [
+      "security.W004",
+      "security.W008",
+      "security.W012",
+      "security.W016",
+      "security.W018"
+    ]
+  },
+  "accessibility": [
+    {
+      "page": "/",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "page": "/blog/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/blog/wild-yeast/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/breads/",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "page": "/breads/bagel/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/locations/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/locations/reykjavik/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/recipes/",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/recipes/hot-cross-bun/",
+      "violations": [],
+      "passes": 30
+    },
+    {
+      "page": "/gallery/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/about/",
+      "violations": [],
+      "passes": 28
+    },
+    {
+      "page": "/contact-us/",
+      "violations": [],
+      "passes": 29
+    },
+    {
+      "page": "/search/?q=bread",
+      "violations": [],
+      "passes": 27
+    },
+    {
+      "page": "/admin/login/",
+      "violations": [],
+      "passes": 23
+    },
+    {
+      "page": "/admin/",
+      "violations": [],
+      "passes": 29
+    },
+    {
+      "page": "/admin/pages/62/edit/",
+      "violations": [
+        {
+          "id": "aria-input-field-name",
+          "impact": "serious",
+          "help": "ARIA input fields must have an accessible name",
+          "nodes": 1,
+          "targets": [
+            ".notranslate"
+          ]
+        },
+        {
+          "id": "label",
+          "impact": "critical",
+          "help": "Form elements must have labels",
+          "nodes": 1,
+          "targets": [
+            ".ui-autocomplete-input"
+          ]
+        }
+      ],
+      "passes": 31
+    },
+    {
+      "page": "/admin/images/",
+      "violations": [],
+      "passes": 27
+    }
+  ]
+}
