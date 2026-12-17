@@ -23,7 +23,10 @@ execution rounds: a baseline round and two regression cycles.
 - All Critical and High defects were fixed and re-tested.
 - Verdict: not deployable as shipped by the demo instructions; conditionally suitable after the verified fixes.
 
-## Team (National University of Modern Languages, NUML)
+## Team
+
+National University of Modern Languages (NUML), Department of Computer Science, BSCS 7th semester.
+Course: Software Testing & Quality Assurance. Instructor: Ms. Maryam Mehmood.
 
 | Name | NUML registration ID | Roll no. | Role |
 |---|---|---|---|
@@ -33,6 +36,4 @@ execution rounds: a baseline round and two regression cycles.
 | Muhammad Ali Choudhary | NUML-F23-86972 | BSCS-MP-40 | Non-Functional Test Engineer |
 | Zain Ul Hassan | NUML-F23-80908 | BSCS-MP-33 | Defect Manager |
 | Syeda Baseerat Fatima | NUML-S23-66471 | BSCS-MP-12 | Metrics & Documentation Lead |
-
-The instructor name in the documents is still a placeholder.
 The public demo API token is redacted in all evidence.
