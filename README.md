@@ -23,5 +23,16 @@ execution rounds: a baseline round and two regression cycles.
 - All Critical and High defects were fixed and re-tested.
 - Verdict: not deployable as shipped by the demo instructions; conditionally suitable after the verified fixes.
 
-Group member names, roll numbers, instructor and institution in the documents are placeholders.
+## Team (National University of Modern Languages, NUML)
+
+| Name | NUML registration ID | Roll no. | Role |
+|---|---|---|---|
+| Muhammad Abdullah Qureshi | NUML-F23-81067 | BSCS-MP-34 | Test Lead / QA Manager |
+| Muhammad Fasseh Hussain | NUML-F23-52381 | BSCS-MP-24 | Test Automation Engineer |
+| Zaryab Ansar | NUML-F23-84572 | BSCS-MP-36 | Test Designer |
+| Muhammad Ali Choudhary | NUML-F23-86972 | BSCS-MP-40 | Non-Functional Test Engineer |
+| Zain Ul Hassan | NUML-F23-80908 | BSCS-MP-33 | Defect Manager |
+| Syeda Baseerat Fatima | NUML-S23-66471 | BSCS-MP-12 | Metrics & Documentation Lead |
+
+The instructor name in the documents is still a placeholder.
 The public demo API token is redacted in all evidence.
